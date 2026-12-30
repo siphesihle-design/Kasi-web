@@ -1356,6 +1356,13 @@
         }
 
         .booking-price { color: #d4ceff !important; }
+        .booking-actions { display:flex; justify-content:flex-end; margin-top:10px; }
+        .booking-cancel-btn { padding:7px 11px; border:1px solid rgba(255,93,115,.2); border-radius:10px; color:#ffabb7; background:rgba(255,93,115,.07); font-size:10px; font-weight:800; }
+        .booking-cancel-btn:hover { background:rgba(255,93,115,.14); }
+        .booking-cancel-btn:disabled { opacity:.55; cursor:wait; }
+        .booking-filters { display:flex; gap:7px; margin:0 9px 10px; }
+        .booking-filter { padding:7px 12px; border:1px solid var(--border); border-radius:999px; color:var(--muted); background:rgba(255,255,255,.025); font-size:10px; font-weight:800; }
+        .booking-filter.active { color:#fff; border-color:rgba(123,104,238,.35); background:var(--primary-soft); }
 
         .booking-loading, .empty-state, .booking-error {
             padding: 32px 18px;
@@ -1561,6 +1568,17 @@
         }
 
         .signout-btn:hover { background: rgba(255,93,115,.11); }
+        .profile-edit-form { margin-top:18px; padding-top:17px; border-top:1px solid rgba(255,255,255,.06); }
+        .profile-form-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 12px; }
+        .profile-photo-field { grid-column:1 / -1; }
+        .profile-edit-form .field { margin-bottom:12px; }
+        .profile-edit-form .field input { width:100%; min-height:45px; padding:0 13px; border:1px solid var(--border); border-radius:12px; outline:none; color:#fff; background:rgba(255,255,255,.045); }
+        .profile-edit-form .field input:focus { border-color:rgba(123,104,238,.62); box-shadow:0 0 0 3px rgba(123,104,238,.09); }
+        .profile-form-actions { display:flex; flex-wrap:wrap; gap:9px; }
+        .profile-save-btn,.profile-reset-btn { min-height:40px; padding:0 13px; display:inline-flex; align-items:center; justify-content:center; gap:7px; border-radius:11px; font-size:10px; font-weight:800; }
+        .profile-save-btn { color:#fff; background:linear-gradient(135deg,var(--primary),var(--primary-2)); }
+        .profile-reset-btn { color:#c9c2ff; border:1px solid rgba(123,104,238,.2); background:var(--primary-soft); }
+        .profile-save-btn:disabled,.profile-reset-btn:disabled { opacity:.55; cursor:wait; }
 
         /* K@SI ELITE SECTION */
         .elite-section {
@@ -1910,6 +1928,10 @@
             .booking-main { align-items: flex-start; }
             .booking-meta { grid-template-columns: 1fr 1fr; }
             .profile-actions { align-items: stretch; flex-direction: column; }
+            .profile-form-grid { grid-template-columns:1fr; }
+            .profile-photo-field { grid-column:auto; }
+            .profile-form-actions { flex-direction:column; }
+            .profile-save-btn,.profile-reset-btn { width:100%; }
             .signout-btn { width: 100%; }
             .elite-content h2 { font-size: 39px; }
             .elite-stat { padding: 9px; }
@@ -2011,29 +2033,13 @@
                             </div>
                         </div>
 
-                        <div class="field">
-                            <label for="loginRole">Account Type</label>
-                            <div class="input-wrap">
-                                <i class="bx bx-user-pin input-icon" aria-hidden="true"></i>
-                                <select id="loginRole" name="accountType" aria-describedby="roleNote">
-                                    <option value="customer">Customer</option>
-                                    <option value="salon_owner">Salon Owner</option>
-                                    <option value="admin">Admin</option>
-                                </select>
-                            </div>
-                        </div>
-
-                        <div class="role-note" id="roleNote">
-                            <strong>Important:</strong> your Firestore user role is verified after sign-in. Choosing an option here does not give your account additional permissions.
-                        </div>
-
                         <button type="submit" class="primary-btn" id="loginBtn">
                             <i class="bx bx-log-in-circle"></i> Sign In
                         </button>
 
                         <div class="auth-links">
                             <a href="#" id="switchSignup">Create a customer account</a>
-                            <a href="owners.html">Salon Owner Portal</a>
+                            <a href="owners.html">Partners</a>
                         </div>
                     </form>
 
@@ -2306,6 +2312,11 @@
 
                 <div class="content-grid">
                     <div class="panel">
+                        <div class="booking-filters" role="group" aria-label="Filter bookings">
+                            <button type="button" class="booking-filter active" data-booking-filter="all" aria-pressed="true">All</button>
+                            <button type="button" class="booking-filter" data-booking-filter="upcoming" aria-pressed="false">Upcoming</button>
+                            <button type="button" class="booking-filter" data-booking-filter="past" aria-pressed="false">Past</button>
+                        </div>
                         <div class="panel-head">
                             <div>
                                 <h3>My Bookings</h3>
@@ -2335,12 +2346,13 @@
             </section>
 
             <!-- PROFILE MANAGEMENT -->
-            <section class="section">
+            <section class="section" id="profile">
                 <div class="section-header">
                     <div>
                         <span class="section-kicker">Profile</span>
                         <h2>Your account.</h2>
                     </div>
+                    <p>Keep your contact details current for a smoother booking experience.</p>
                 </div>
 
                 <div class="panel profile-panel">
@@ -2355,9 +2367,29 @@
                         </div>
                     </div>
 
+                    <form class="profile-edit-form" id="profileForm">
+                        <div class="profile-form-grid">
+                            <div class="field">
+                                <label for="profileNameInput">Full name</label>
+                                <input type="text" id="profileNameInput" maxlength="80" autocomplete="name" required>
+                            </div>
+                            <div class="field">
+                                <label for="profilePhoneInput">Phone number</label>
+                                <input type="tel" id="profilePhoneInput" maxlength="25" autocomplete="tel" placeholder="e.g. 071 234 5678">
+                            </div>
+                            <div class="field profile-photo-field">
+                                <label for="profilePhotoInput">Profile photo URL (optional)</label>
+                                <input type="url" id="profilePhotoInput" placeholder="https://..." inputmode="url">
+                            </div>
+                        </div>
+                        <div class="profile-form-actions">
+                            <button type="submit" class="profile-save-btn" id="profileSaveBtn"><i class="bx bx-save"></i> Save profile</button>
+                            <button type="button" class="profile-reset-btn" id="passwordResetBtn"><i class="bx bx-key"></i> Email password reset</button>
+                        </div>
+                    </form>
                     <div class="profile-actions">
                         <div class="account-info" id="accountInfo">
-                            Your account is connected and protected by Firebase Authentication.
+                            Your profile is protected by Firebase Authentication and Firestore.
                         </div>
                         <button type="button" class="signout-btn" id="logoutBtn">
                             <i class="bx bx-log-out"></i> Sign Out
@@ -2493,7 +2525,6 @@
 
         const loginEmail = document.getElementById("loginEmail");
         const loginPassword = document.getElementById("loginPassword");
-        const loginRole = document.getElementById("loginRole");
 
         const signupName = document.getElementById("signupName");
         const signupEmail = document.getElementById("signupEmail");
@@ -2520,6 +2551,12 @@
         const profileEmail = document.getElementById("profileEmail");
         const profileRole = document.getElementById("profileRole");
         const accountInfo = document.getElementById("accountInfo");
+        const profileForm = document.getElementById("profileForm");
+        const profileNameInput = document.getElementById("profileNameInput");
+        const profilePhoneInput = document.getElementById("profilePhoneInput");
+        const profilePhotoInput = document.getElementById("profilePhotoInput");
+        const profileSaveBtn = document.getElementById("profileSaveBtn");
+        const passwordResetBtn = document.getElementById("passwordResetBtn");
 
         const bookingList = document.getElementById("bookingList");
         const bookingCount = document.getElementById("bookingCount");
@@ -2555,6 +2592,8 @@
         let currentProfile = null;
         let currentRole = "customer";
         let bookingsCache = [];
+        let bookingUnsubscribe = null;
+        let bookingFilter = "all";
         let carouselIndex = 0;
         let carouselTimer = null;
         let carouselResumeTimer = null;
@@ -2774,76 +2813,26 @@
             return "customer";
         }
 
-        /* REFACTORED ACCOUNT UI STATE MANAGEMENT */
-        /* Eliminates button event suppression by substituting disabled = true with aria-disabled */
+        /* CUSTOMER PROFILE AND VERIFIED PORTAL ACCESS */
         function setAccountUI(role) {
             const normalized = normalizeRole(role);
             currentRole = normalized;
-
-            if (normalized === "customer") {
-                if (quickAccountBtn) {
-                    quickAccountBtn.classList.add("locked");
-                    quickAccountBtn.setAttribute("aria-disabled", "true");
-                }
-                if (quickAccountIcon) quickAccountIcon.innerHTML = `<i class="bx bx-lock-alt"></i>`;
-                if (quickAccountTitle) quickAccountTitle.textContent = "My Account";
-                if (quickAccountText) quickAccountText.textContent = "Customer account portal is locked.";
-                if (quickAccountArrow) quickAccountArrow.className = "bx bx-lock-alt quick-arrow";
-
-                if (bottomAccountBtn) {
-                    bottomAccountBtn.classList.add("locked");
-                    bottomAccountBtn.setAttribute("aria-disabled", "true");
-                }
-                if (bottomAccountIcon) bottomAccountIcon.className = "bx bx-lock-alt";
-                if (bottomAccountText) bottomAccountText.textContent = "Account";
-
-                if (profileRole) profileRole.innerHTML = `<i class="bx bx-user"></i> Customer`;
-                if (accountInfo) accountInfo.textContent = "Customer account controls are currently kept locked from the portal button.";
-                return;
-            }
-
-            if (normalized === "salon_owner") {
-                if (quickAccountBtn) {
-                    quickAccountBtn.classList.remove("locked");
-                    quickAccountBtn.removeAttribute("aria-disabled");
-                }
-                if (quickAccountIcon) quickAccountIcon.innerHTML = `<i class="bx bx-store"></i>`;
-                if (quickAccountTitle) quickAccountTitle.textContent = "Owner Account";
-                if (quickAccountText) quickAccountText.textContent = "Open your salon owner portal.";
-                if (quickAccountArrow) quickAccountArrow.className = "bx bx-right-arrow-alt quick-arrow";
-
-                if (bottomAccountBtn) {
-                    bottomAccountBtn.classList.remove("locked");
-                    bottomAccountBtn.removeAttribute("aria-disabled");
-                }
-                if (bottomAccountIcon) bottomAccountIcon.className = "bx bx-store";
-                if (bottomAccountText) bottomAccountText.textContent = "Owner";
-
-                if (profileRole) profileRole.innerHTML = `<i class="bx bx-store"></i> Salon Owner`;
-                if (accountInfo) accountInfo.textContent = "Your verified salon-owner account can open the owner portal.";
-                return;
-            }
-
-            if (normalized === "admin") {
-                if (quickAccountBtn) {
-                    quickAccountBtn.classList.remove("locked");
-                    quickAccountBtn.removeAttribute("aria-disabled");
-                }
-                if (quickAccountIcon) quickAccountIcon.innerHTML = `<i class="bx bx-shield-quarter"></i>`;
-                if (quickAccountTitle) quickAccountTitle.textContent = "Admin Account";
-                if (quickAccountText) quickAccountText.textContent = "Open the K@si admin control centre.";
-                if (quickAccountArrow) quickAccountArrow.className = "bx bx-right-arrow-alt quick-arrow";
-
-                if (bottomAccountBtn) {
-                    bottomAccountBtn.classList.remove("locked");
-                    bottomAccountBtn.removeAttribute("aria-disabled");
-                }
-                if (bottomAccountIcon) bottomAccountIcon.className = "bx bx-shield-quarter";
-                if (bottomAccountText) bottomAccountText.textContent = "Admin";
-
-                if (profileRole) profileRole.innerHTML = `<i class="bx bx-shield-quarter"></i> Admin`;
-                if (accountInfo) accountInfo.textContent = "Your verified admin account can open the K@si admin control centre.";
-            }
+            const customer = normalized === "customer";
+            const icon = customer ? "bx-user-circle" : normalized === "admin" ? "bx-shield-quarter" : "bx-store";
+            const title = customer ? "My Profile" : normalized === "admin" ? "Admin Account" : "Partner Account";
+            const description = customer ? "Edit your personal details." : normalized === "admin" ? "Open the K@si admin centre." : "Open your salon partner portal.";
+            if (quickAccountBtn) { quickAccountBtn.classList.remove("locked"); quickAccountBtn.removeAttribute("aria-disabled"); }
+            if (quickAccountIcon) quickAccountIcon.innerHTML = `<i class="bx ${icon}"></i>`;
+            if (quickAccountTitle) quickAccountTitle.textContent = title;
+            if (quickAccountText) quickAccountText.textContent = description;
+            if (quickAccountArrow) quickAccountArrow.className = "bx bx-right-arrow-alt quick-arrow";
+            if (bottomAccountBtn) { bottomAccountBtn.classList.remove("locked"); bottomAccountBtn.removeAttribute("aria-disabled"); }
+            if (bottomAccountIcon) bottomAccountIcon.className = `bx ${icon}`;
+            if (bottomAccountText) bottomAccountText.textContent = customer ? "Profile" : normalized === "admin" ? "Admin" : "Partner";
+            if (profileRole) profileRole.innerHTML = `<i class="bx ${icon}"></i> ${friendlyRole(normalized)}`;
+            if (accountInfo) accountInfo.textContent = customer
+                ? "Update your name, phone number or profile photo link. Your email remains your sign-in identity."
+                : "Your verified account role controls access to the relevant K@si portal.";
         }
 
         async function openRoleAccount() {
@@ -2876,7 +2865,8 @@
 
                 if (verifiedRole === "customer") {
                     hideLoading();
-                    showToast("Customer account controls are currently unavailable.", "info");
+                    document.getElementById("profile")?.scrollIntoView({ behavior: "smooth", block: "start" });
+                    showToast("Your profile settings are ready below.", "info");
                     return;
                 }
 
@@ -3013,100 +3003,83 @@
             return (typeof val === "object" && val !== null) ? (val.amount ?? val.price ?? null) : val;
         }
 
+        function bookingIsUpcoming(booking) {
+            const status = normalizeBookingStatus(booking.status);
+            if (["cancelled","canceled","completed"].includes(status)) return false;
+            const timestamp = bookingSortTimestamp(booking);
+            return timestamp === Number.MAX_SAFE_INTEGER || timestamp >= Date.now();
+        }
+
         function renderBookings(bookings) {
             bookingsCache = Array.isArray(bookings) ? bookings : [];
             const sorted = [...bookingsCache].sort((a, b) => bookingSortTimestamp(a) - bookingSortTimestamp(b));
-
             if (bookingCount) bookingCount.textContent = String(sorted.length);
-
             if (!bookingList) return;
-
-            if (sorted.length === 0) {
-                if (bookingSubtitle) bookingSubtitle.textContent = "No bookings yet.";
-                bookingList.innerHTML = `
-                    <div class="empty-state">
-                        <i class="bx bx-calendar-x"></i>
-                        <strong>No bookings yet</strong>
-                        <span>Your upcoming and past appointments will appear here.</span>
-                        <a href="salons.html" class="empty-cta">
-                            <i class="bx bx-store-alt"></i> Explore Salons
-                        </a>
-                    </div>`;
+            const visible = sorted.filter(booking => bookingFilter === "upcoming" ? bookingIsUpcoming(booking) : bookingFilter === "past" ? !bookingIsUpcoming(booking) : true);
+            document.querySelectorAll("[data-booking-filter]").forEach(button => {
+                const active = button.dataset.bookingFilter === bookingFilter;
+                button.classList.toggle("active", active);
+                button.setAttribute("aria-pressed", active ? "true" : "false");
+            });
+            const activeCount = sorted.filter(bookingIsUpcoming).length;
+            if (bookingSubtitle) bookingSubtitle.textContent = `${activeCount} upcoming · ${sorted.length-activeCount} past or closed`;
+            if (!visible.length) {
+                const title = bookingFilter === "upcoming" ? "No upcoming bookings" : bookingFilter === "past" ? "No past bookings" : "No bookings yet";
+                bookingList.innerHTML = `<div class="empty-state"><i class="bx bx-calendar-x"></i><strong>${title}</strong><span>Your booking activity will appear here as soon as you book a service.</span><a href="salons.html" class="empty-cta"><i class="bx bx-store-alt"></i> Explore Salons</a></div>`;
                 return;
             }
-
-            const upcoming = sorted.filter(b => {
-                const st = normalizeBookingStatus(b.status);
-                return st !== "cancelled" && st !== "canceled" && st !== "completed";
-            });
-
-            if (bookingSubtitle) {
-                bookingSubtitle.textContent = upcoming.length
-                    ? `${upcoming.length} active booking${upcoming.length === 1 ? "" : "s"}`
-                    : `${sorted.length} booking${sorted.length === 1 ? "" : "s"}`;
-            }
-
-            bookingList.innerHTML = sorted.map((booking, index) => {
-                const service = getBookingService(booking);
-                const salon = getBookingSalon(booking);
+            bookingList.innerHTML = visible.map(booking => {
+                const service = getBookingService(booking), salon = getBookingSalon(booking);
                 const date = booking.date ?? booking.bookingDate ?? booking.appointmentDate ?? null;
                 const time = booking.time ?? booking.bookingTime ?? booking.appointmentTime ?? null;
-                const price = getBookingPrice(booking);
-                const status = normalizeBookingStatus(booking.status);
+                const price = getBookingPrice(booking), status = normalizeBookingStatus(booking.status);
                 const statusClass = status === "default" ? "status-default" : `status-${status}`;
-
-                return `
-                    <article class="booking-card" data-booking-index="${index}">
-                        <div class="booking-main">
-                            <div class="booking-service">
-                                <h4>${escapeHTML(service)}</h4>
-                                <p>${escapeHTML(salon)}</p>
-                            </div>
-                            <div class="status-pill ${statusClass}">
-                                ${escapeHTML(friendlyBookingStatus(status))}
-                            </div>
-                        </div>
-                        <div class="booking-meta">
-                            <div class="booking-meta-item">
-                                <span>Date</span>
-                                <strong>${escapeHTML(formatBookingDate(date))}</strong>
-                            </div>
-                            <div class="booking-meta-item">
-                                <span>Time</span>
-                                <strong>${escapeHTML(formatBookingTime(time))}</strong>
-                            </div>
-                            <div class="booking-meta-item">
-                                <span>Price</span>
-                                <strong class="booking-price">${escapeHTML(formatPrice(price))}</strong>
-                            </div>
-                        </div>
-                    </article>`;
+                const canCancel = ["pending","confirmed"].includes(status) && bookingIsUpcoming(booking) && booking.id && booking.userId === currentUser?.uid;
+                return `<article class="booking-card" data-booking-id="${escapeHTML(booking.id || "")}">
+                    <div class="booking-main"><div class="booking-service"><h4>${escapeHTML(service)}</h4><p>${escapeHTML(salon)}</p></div><div class="status-pill ${statusClass}">${escapeHTML(friendlyBookingStatus(status))}</div></div>
+                    <div class="booking-meta">
+                        <div class="booking-meta-item"><span>Date</span><strong>${escapeHTML(formatBookingDate(date))}</strong></div>
+                        <div class="booking-meta-item"><span>Time</span><strong>${escapeHTML(formatBookingTime(time))}</strong></div>
+                        <div class="booking-meta-item"><span>Price</span><strong class="booking-price">${escapeHTML(formatPrice(price))}</strong></div>
+                    </div>
+                    ${canCancel ? `<div class="booking-actions"><button type="button" class="booking-cancel-btn" data-cancel-booking="${escapeHTML(booking.id)}"><i class="bx bx-x-circle"></i> Cancel request</button></div>` : ""}
+                </article>`;
             }).join("");
         }
 
         async function fetchUserBookings(userId) {
-            if (!db || !userId) {
-                renderBookings([]);
-                return;
-            }
-            if (bookingSubtitle) bookingSubtitle.textContent = "Loading your booking activity...";
-
+            if (typeof bookingUnsubscribe === "function") { bookingUnsubscribe(); bookingUnsubscribe = null; }
+            if (!db || !userId) { renderBookings([]); return; }
+            if (bookingSubtitle) bookingSubtitle.textContent = "Listening for booking updates...";
             try {
-                const snapshot = await db.collection("bookings").where("userId", "==", userId).get();
-                const bookings = snapshot.docs.map(doc => ({ id: doc.id, ...(doc.data() || {}) }));
-                renderBookings(bookings);
+                bookingUnsubscribe = db.collection("bookings").where("userId", "==", userId).onSnapshot(snapshot => {
+                    renderBookings(snapshot.docs.map(doc => ({ id: doc.id, ...(doc.data() || {}) })));
+                }, error => {
+                    console.error("Live booking listener failed:", error);
+                    if (bookingSubtitle) bookingSubtitle.textContent = "Could not load bookings.";
+                    if (bookingList) bookingList.innerHTML = `<div class="booking-error"><i class="bx bx-error-circle"></i><strong>Bookings could not be loaded</strong><span>${escapeHTML(firebaseErrorMessage(error))}</span></div>`;
+                });
             } catch (error) {
-                console.error("Booking query failed:", error);
-                if (bookingCount) bookingCount.textContent = "0";
+                console.error("Booking listener setup failed:", error);
                 if (bookingSubtitle) bookingSubtitle.textContent = "Could not load bookings.";
-                if (bookingList) {
-                    bookingList.innerHTML = `
-                        <div class="booking-error">
-                            <i class="bx bx-error-circle"></i>
-                            <strong>Bookings could not be loaded</strong>
-                            <span>${escapeHTML(firebaseErrorMessage(error))}</span>
-                        </div>`;
-                }
+            }
+        }
+
+        async function cancelCustomerBooking(bookingId, button) {
+            if (!currentUser || !db || !bookingId) return;
+            const booking = bookingsCache.find(item => item.id === bookingId);
+            if (!booking || booking.userId !== currentUser.uid || !["pending","confirmed"].includes(normalizeBookingStatus(booking.status))) {
+                showToast("This booking can no longer be cancelled here.", "error"); return;
+            }
+            if (!window.confirm("Cancel this booking request?")) return;
+            if (button) { button.disabled = true; button.innerHTML = '<i class="bx bx-loader-alt bx-spin"></i> Cancelling...'; }
+            try {
+                await db.collection("bookings").doc(bookingId).update({ status: "cancelled", updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
+                showToast("Booking cancellation submitted.", "success");
+            } catch (error) {
+                console.error("Booking cancellation failed:", error);
+                showToast(firebaseErrorMessage(error), "error");
+                if (button) { button.disabled = false; button.innerHTML = '<i class="bx bx-x-circle"></i> Cancel request'; }
             }
         }
 
@@ -3125,6 +3098,9 @@
             if (profileName) profileName.textContent = profileNameValue;
             if (profileEmail) profileEmail.textContent = user.email || profile?.email || "Email unavailable";
             if (heroEmailLabel) heroEmailLabel.textContent = user.email || profile?.email || "Connected account";
+            if (profileNameInput) profileNameInput.value = profileNameValue;
+            if (profilePhoneInput) profilePhoneInput.value = String(profile?.phone || profile?.phoneNumber || "");
+            if (profilePhotoInput) profilePhotoInput.value = String(profile?.photoURL || user.photoURL || "");
 
             updateRoleAwareHome(verifiedRole);
             renderAvatar(heroAvatar, user, profileNameValue);
@@ -3153,7 +3129,6 @@
 
             const email = String(loginEmail?.value || "").trim().toLowerCase();
             const password = String(loginPassword?.value || "");
-            const selectedRole = normalizeRole(loginRole?.value);
 
             if (!email) {
                 setFormMessage(loginMessage, "Please enter your email address.");
@@ -3189,12 +3164,12 @@
                     if (profile?.salonId) setSessionValue("ownerSalonId", String(profile.salonId));
                 }
 
-                if (selectedRole !== verifiedRole) {
-                    showToast(`Your verified account role is ${friendlyRole(verifiedRole)}. Opening that portal.`, "info", 3800);
-                } else {
-                    showToast("Signed in successfully.", "success");
+                if (verifiedRole === "customer") {
+                    removeSessionValue("ownerUid"); removeSessionValue("ownerSalonId"); removeSessionValue("adminUid");
+                    showToast("Welcome to your K@si home.", "success");
+                    return;
                 }
-
+                showToast(`Verified ${friendlyRole(verifiedRole)} account. Opening your portal.`, "info", 3800);
                 const destination = getRoleDestination(verifiedRole);
                 window.setTimeout(() => { window.location.href = destination; }, 500);
             } catch (error) {
@@ -3270,8 +3245,7 @@
                 setSessionValue("userRole", "customer");
                 setSessionValue("justLoggedIn", "true");
 
-                showToast("Account created successfully.", "success", 3500);
-                window.setTimeout(() => { window.location.href = "salons.html"; }, 550);
+                showToast("Account created successfully. Welcome to K@si.", "success", 3500);
             } catch (error) {
                 console.error("Signup failed:", error);
                 setFormMessage(signupMessage, firebaseErrorMessage(error));
@@ -3283,6 +3257,41 @@
             }
         }
 
+        async function handleProfileSave(event) {
+            event.preventDefault();
+            if (!currentUser || !db || currentRole !== "customer") { showToast("Sign in with a customer account to edit this profile.", "error"); return; }
+            const name = String(profileNameInput?.value || "").trim().replace(/\s+/g, " ");
+            const phone = String(profilePhoneInput?.value || "").trim();
+            const photoURL = String(profilePhotoInput?.value || "").trim();
+            if (name.length < 2) { showToast("Please enter a valid full name.", "error"); profileNameInput?.focus(); return; }
+            if (photoURL) {
+                try { const parsed = new URL(photoURL); if (parsed.protocol !== "https:") throw new Error("https required"); }
+                catch (_) { showToast("Use a valid secure https photo URL, or leave it blank.", "error"); profilePhotoInput?.focus(); return; }
+            }
+            if (profileSaveBtn) { profileSaveBtn.disabled = true; profileSaveBtn.innerHTML = '<i class="bx bx-loader-alt bx-spin"></i> Saving...'; }
+            try {
+                await currentUser.updateProfile({ displayName: name, photoURL: photoURL || null });
+                await db.collection("users").doc(currentUser.uid).set({
+                    name, displayName: name, fullName: name, phone, phoneNumber: phone, photoURL: photoURL || null,
+                    email: currentUser.email || "", updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                }, { merge: true });
+                currentProfile = { ...(currentProfile || {}), name, displayName: name, fullName: name, phone, phoneNumber: phone, photoURL: photoURL || null };
+                if (profileName) profileName.textContent = name;
+                if (welcomeName) welcomeName.textContent = getFirstName(name);
+                renderAvatar(heroAvatar, currentUser, name); renderAvatar(profileAvatar, currentUser, name);
+                showToast("Your profile has been updated.", "success");
+            } catch (error) { console.error("Profile update failed:", error); showToast(firebaseErrorMessage(error), "error"); }
+            finally { if (profileSaveBtn) { profileSaveBtn.disabled = false; profileSaveBtn.innerHTML = '<i class="bx bx-save"></i> Save profile'; } }
+        }
+
+        async function handlePasswordReset() {
+            if (!currentUser?.email || !auth) { showToast("A signed-in email address is required.", "error"); return; }
+            if (passwordResetBtn) { passwordResetBtn.disabled = true; passwordResetBtn.innerHTML = '<i class="bx bx-loader-alt bx-spin"></i> Sending...'; }
+            try { await auth.sendPasswordResetEmail(currentUser.email); showToast(`Password reset email sent to ${currentUser.email}.`, "success", 4500); }
+            catch (error) { console.error("Password reset email failed:", error); showToast(firebaseErrorMessage(error), "error"); }
+            finally { if (passwordResetBtn) { passwordResetBtn.disabled = false; passwordResetBtn.innerHTML = '<i class="bx bx-key"></i> Email password reset'; } }
+        }
+
         async function handleLogout() {
             if (!auth) return;
 
@@ -3292,6 +3301,7 @@
             }
 
             try {
+                if (typeof bookingUnsubscribe === "function") { bookingUnsubscribe(); bookingUnsubscribe = null; }
                 await auth.signOut();
                 currentUser = null;
                 currentProfile = null;
@@ -3720,6 +3730,15 @@
 
             loginForm?.addEventListener("submit", handleLogin);
             signupForm?.addEventListener("submit", handleSignup);
+            profileForm?.addEventListener("submit", handleProfileSave);
+            passwordResetBtn?.addEventListener("click", handlePasswordReset);
+            bookingList?.addEventListener("click", event => {
+                const button = event.target.closest("[data-cancel-booking]");
+                if (button) cancelCustomerBooking(button.dataset.cancelBooking, button);
+            });
+            document.querySelectorAll("[data-booking-filter]").forEach(button => {
+                button.addEventListener("click", () => { bookingFilter = button.dataset.bookingFilter || "all"; renderBookings(bookingsCache); });
+            });
             logoutBtn?.addEventListener("click", handleLogout);
             refreshBtn?.addEventListener("click", refreshHome);
 
@@ -3766,14 +3785,7 @@
             initializeAuthState();
         });
 
-        /* SERVICE WORKER LIFECYCLE */
-        if ("serviceWorker" in navigator) {
-            window.addEventListener("load", () => {
-                navigator.serviceWorker.register("service-worker.js")
-                    .then(() => console.log("K@si service worker registered."))
-                    .catch(err => console.log("Service worker not registered:", err));
-            });
-        }
+        /* Service-worker registration omitted: this repository has no service-worker.js. */
     </script>
 </body>
     </html>
