@@ -860,99 +860,46 @@
 
     async function findOwnerSalon(user) {
 
-        console.log(
-            "Searching salon for owner:",
-            user.uid
-        );
+        /*
+         * Prefer the canonical salon ID stored on users/{uid}, but
+         * only accept the record when ownerId matches this user.
+         */
+        const profileSnapshot = await getDoc(doc(db, "users", user.uid));
+        if (!profileSnapshot.exists()) {
+            throw new Error("Your K@si user profile could not be found.");
+        }
 
+        const profile = profileSnapshot.data() || {};
+        const linkedSalonId = String(profile.salonId || "").trim();
+
+        if (linkedSalonId) {
+            const linkedSnapshot = await getDoc(doc(db, "salons", linkedSalonId));
+            if (linkedSnapshot.exists()) {
+                const linkedData = linkedSnapshot.data() || {};
+                if (String(linkedData.ownerId || "") === user.uid) {
+                    return { id: linkedSnapshot.id, ...linkedData };
+                }
+            }
+        }
 
         /*
-         * FIRST:
-         * Search salons where ownerId == Firebase UID.
+         * Fallback is a query by the authenticated owner UID, never
+         * a guessed or hard-coded salon document ID.
          */
-
         const ownerQuery = query(
-
             collection(db, "salons"),
-
-            where(
-                "ownerId",
-                "==",
-                user.uid
-            )
-
+            where("ownerId", "==", user.uid)
         );
+        const ownerSnapshot = await getDocs(ownerQuery);
 
+        if (ownerSnapshot.empty) return null;
 
-        const ownerSnapshot =
-            await getDocs(ownerQuery);
+        const salonDoc = ownerSnapshot.docs[0];
+        const salonData = salonDoc.data() || {};
+        if (String(salonData.ownerId || "") !== user.uid) return null;
 
-
-        if (!ownerSnapshot.empty) {
-
-            const salonDoc =
-                ownerSnapshot.docs[0];
-
-
-            return {
-
-                id: salonDoc.id,
-
-                ...salonDoc.data()
-
-            };
-
-        }
-
-
-        /*
-         * SECOND:
-         * Your project has previously used:
-         *
-         * salon_${user.uid}
-         *
-         * as the salon document ID.
-         */
-
-        const expectedId =
-            `salon_${user.uid}`;
-
-
-        const expectedRef =
-            doc(
-                db,
-                "salons",
-                expectedId
-            );
-
-
-        const expectedSnapshot =
-            await getDoc(expectedRef);
-
-
-        if (
-            expectedSnapshot.exists()
-        ) {
-
-            return {
-
-                id: expectedSnapshot.id,
-
-                ...expectedSnapshot.data()
-
-            };
-
-        }
-
-
-        /*
-         * No salon found.
-         */
-
-        return null;
-
+        return { id: salonDoc.id, ...salonData };
     }
-
 
     /* ========================================================
        LOAD SALON
@@ -1495,44 +1442,51 @@
     onAuthStateChanged(
         auth,
         async (user) => {
-
-            console.log(
-                "Firebase auth state:",
-                user
-            );
-
-
             if (!user) {
-
                 currentUser = null;
-
+                if (unsubscribeBookings) {
+                    unsubscribeBookings();
+                    unsubscribeBookings = null;
+                }
                 showLogin();
-
                 return;
-
             }
 
+            currentUser = user;
 
-            currentUser =
-                user;
+            try {
+                const profileSnapshot = await getDoc(doc(db, "users", user.uid));
+                if (!profileSnapshot.exists()) {
+                    showLogin();
+                    loginError.textContent = "Your K@si account profile could not be verified.";
+                    loginError.classList.remove("hidden");
+                    return;
+                }
 
+                const profile = profileSnapshot.data() || {};
+                const role = String(profile.role || profile.Role || "")
+                    .trim().toLowerCase().replace(/[\\s-]+/g, "_");
 
-            ownerEmail.textContent =
-                user.email ||
-                "No email";
+                if (role === "admin" || role === "administrator") {
+                    window.location.replace("admin.html");
+                    return;
+                }
 
+                if (!["salon_owner", "salonowner", "owner", "barber_owner", "barberowner"].includes(role)) {
+                    window.location.replace("home.html");
+                    return;
+                }
 
-            ownerIdDisplay.textContent =
-                `UID: ${user.uid}`;
-
-
-            showDashboard();
-
-
-            await loadSalon(
-                user
-            );
-
+                ownerEmail.textContent = user.email || "No email";
+                ownerIdDisplay.textContent = `UID: ${user.uid}`;
+                showDashboard();
+                await loadSalon(user);
+            } catch (error) {
+                console.error("Owner access verification failed:", error);
+                showLogin();
+                loginError.textContent = "We couldn't verify your owner account. Please try again or check your Firestore permissions.";
+                loginError.classList.remove("hidden");
+            }
         }
     );
 
