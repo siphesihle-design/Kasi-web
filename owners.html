@@ -2891,151 +2891,94 @@
            DISPLAY SERVICES
         ====================================================== */
 
-        function displayServices(
-            services
-        ) {
+        function displayServices(rawServices) {
 
-            servicesList.innerHTML =
-                "";
+            servicesList.innerHTML = "";
 
+            /*
+             * Owner profiles historically stored services in several
+             * Firestore shapes. Normalize them for display without
+             * changing the saved salon document.
+             */
+            let services = rawServices;
 
-            if (
-                !Array.isArray(services)
-                ||
-                services.length === 0
-            ) {
-
-                servicesList.innerHTML = `
-
-                    <span class="no-services">
-                        No services listed yet.
-                    </span>
-
-                `;
-
-                return;
-
+            if (typeof services === "string") {
+                const source = services.trim();
+                if (!source) {
+                    services = [];
+                } else {
+                    try {
+                        services = JSON.parse(source);
+                    } catch (_) {
+                        services = source.split(/[,;\\n]+/).map(value => value.trim()).filter(Boolean);
+                    }
+                }
             }
 
-
-            services.forEach(
-                (service) => {
-
-                    let serviceName =
-                        "";
-
-                    let price =
-                        "";
-
-
-                    /*
-                     * Map format:
-                     *
-                     * {
-                     *   name: "Fade",
-                     *   price: 150
-                     * }
-                     */
-
-                    if (
-                        service &&
-                        typeof service ===
-                            "object"
-                    ) {
-
-                        serviceName =
-                            service.name ||
-                            service.service ||
-                            service.title ||
-                            "Service";
-
-
-                        if (
-                            service.price !==
-                                undefined &&
-                            service.price !==
-                                null &&
-                            service.price !==
-                                ""
-                        ) {
-
-                            price =
-                                `R${service.price}`;
-
+            if (services && !Array.isArray(services) && typeof services === "object") {
+                const keys = Object.keys(services);
+                const isSingleService = keys.some(key =>
+                    ["name", "title", "service", "serviceName", "label"].includes(key)
+                );
+                services = isSingleService
+                    ? [services]
+                    : Object.entries(services).map(([name, value]) => {
+                        if (value && typeof value === "object" && !Array.isArray(value)) {
+                            return { ...value, name: value.name || value.service || value.title || name };
                         }
+                        return { name, price: value };
+                    });
+            }
 
-                    }
+            if (!Array.isArray(services) || services.length === 0) {
+                servicesList.innerHTML = `
+                    <span class="no-services">No services listed yet.</span>
+                `;
+                return;
+            }
 
+            services.forEach((service, index) => {
+                let serviceName = "";
+                let rawPrice = null;
 
-                    /*
-                     * String format:
-                     *
-                     * "Fade"
-                     */
-
-                    else {
-
-                        serviceName =
-                            String(
-                                service
-                            );
-
-                    }
-
-
-                    const pill =
-                        document.createElement(
-                            "div"
-                        );
-
-
-                    pill.className =
-                        "service-pill";
-
-
-                    const nameSpan =
-                        document.createElement(
-                            "span"
-                        );
-
-
-                    nameSpan.textContent =
-                        serviceName;
-
-
-                    pill.appendChild(
-                        nameSpan
-                    );
-
-
-                    if (price) {
-
-                        const priceStrong =
-                            document.createElement(
-                                "strong"
-                            );
-
-
-                        priceStrong.textContent =
-                            price;
-
-
-                        pill.appendChild(
-                            priceStrong
-                        );
-
-                    }
-
-
-                    servicesList.appendChild(
-                        pill
-                    );
-
+                if (typeof service === "string") {
+                    const value = service.trim();
+                    const match = value.match(/^(.+?)\\s*[-–:]\\s*R?\\s*(\\d+(?:\\.\\d{1,2})?)$/i);
+                    serviceName = match ? match[1].trim() : value;
+                    rawPrice = match ? match[2] : null;
+                } else if (service && typeof service === "object" && !Array.isArray(service)) {
+                    serviceName = service.name || service.service || service.title || service.serviceName || `Service ${index + 1}`;
+                    rawPrice = service.price ?? service.amount ?? service.cost ?? service.rate ?? null;
                 }
-            );
 
+                if (!serviceName) return;
+
+                const priceText = rawPrice === null || rawPrice === undefined || rawPrice === ""
+                    ? ""
+                    : `R${String(rawPrice).replace(/^R\\s*/i, "")}`;
+
+                const pill = document.createElement("div");
+                pill.className = "service-pill";
+
+                const nameSpan = document.createElement("span");
+                nameSpan.textContent = String(serviceName);
+                pill.appendChild(nameSpan);
+
+                if (priceText) {
+                    const priceStrong = document.createElement("strong");
+                    priceStrong.textContent = priceText;
+                    pill.appendChild(priceStrong);
+                }
+
+                servicesList.appendChild(pill);
+            });
+
+            if (!servicesList.children.length) {
+                servicesList.innerHTML = `
+                    <span class="no-services">No services listed yet.</span>
+                `;
+            }
         }
-
 
         /* =====================================================
            DISPLAY SALON
