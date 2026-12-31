@@ -4499,6 +4499,10 @@
             Create account
           </a>
 
+          <a href="privacy.html">
+            Privacy notice
+          </a>
+
           <a href="#cookie-settings" id="cookieSettingsLink">
             Cookie settings
           </a>
@@ -4598,11 +4602,11 @@
 
     <p>
 
-      This landing page stores your cookie preference
-      in your browser.
-
-      Analytics and advertising trackers are not
-      currently loaded by this page.
+      K@si Web uses essential browser storage to remember
+      your choice. Optional analytics and marketing tools
+      are not currently loaded on this landing page.
+      Read our <a href="privacy.html">Privacy Notice</a>
+      for more information.
 
     </p>
 
@@ -5605,7 +5609,7 @@
 
 
       const cookieKey =
-        'kasi_web_cookie_preferences_v3';
+        'kasi_web_cookie_preferences_v4';
 
 
 
@@ -5619,21 +5623,22 @@
 
       function saveCookiePreferences(preferences) {
 
-        try {
+        const completePreferences = {
+          essential: true,
+          analytics: Boolean(preferences.analytics),
+          marketing: Boolean(preferences.marketing),
+          updatedAt: new Date().toISOString()
+        };
 
+        try {
           localStorage.setItem(
             cookieKey,
-            JSON.stringify(preferences)
+            JSON.stringify(completePreferences)
           );
-
+        } catch (error) {
+          // If storage is blocked, the choice applies
+          // for this visit only and the banner may return.
         }
-
-        catch (error) {
-
-          // Browser storage may be disabled.
-
-        }
-
 
         hideCookieBanner();
 
@@ -5641,20 +5646,22 @@
 
 
 
-      // Show preferences only when there is no saved choice.
-
+      // Restore the visitor's saved optional choices.
       try {
+        const saved = JSON.parse(
+          localStorage.getItem(cookieKey) || 'null'
+        );
 
-        if (!localStorage.getItem(cookieKey)) {
-
+        if (saved && saved.essential === true) {
+          document.getElementById('analyticsChoice').checked =
+            saved.analytics === true;
+          document.getElementById('marketingChoice').checked =
+            saved.marketing === true;
+        } else {
           window.setTimeout(() => {
-
             cookieBanner.classList.add('show');
-
           }, 1000);
-
         }
-
       }
 
       catch (error) {
