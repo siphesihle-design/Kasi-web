@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#08080e">
+  <meta name="theme-color" content="#05060a">
 
   <meta name="description" content="K@si Web connects you with local barbers and salons. Discover fresh styles, explore services and prices, and request your next appointment. Fresh cuts. No lines.">
 
@@ -32,11 +32,11 @@
     ===================================================== */
 
     :root {
-      --bg: #08080e;
-      --bg-soft: #0e1019;
+      --bg: #05060a;
+      --bg-soft: #090b12;
 
-      --panel: rgba(19,22,34,.84);
-      --panel-solid: #121521;
+      --panel: rgba(13,16,26,.90);
+      --panel-solid: #0d101a;
 
       --text: #f7f7fb;
       --muted: #a6a9b8;
@@ -75,12 +75,12 @@
       background:
         radial-gradient(
           circle at 12% 8%,
-          rgba(57,140,255,.13),
+          rgba(57,140,255,.09),
           transparent 28rem
         ),
         radial-gradient(
           circle at 89% 19%,
-          rgba(137,96,255,.12),
+          rgba(137,96,255,.08),
           transparent 30rem
         ),
         var(--bg);
@@ -289,7 +289,7 @@
 
       padding: 15px 0;
 
-      background: rgba(8,8,14,.72);
+      background: rgba(5,6,10,.82);
 
       border-bottom: 1px solid transparent;
 
@@ -304,7 +304,7 @@
 
       border-color: var(--line);
 
-      background: rgba(8,8,14,.93);
+      background: rgba(5,6,10,.96);
     }
 
     .nav-wrap {
@@ -1926,7 +1926,7 @@
       border: 1px solid rgba(255,255,255,.15);
       border-radius: 20px;
 
-      background: rgba(17,20,31,.98);
+      background: rgba(9,11,18,.99);
 
       box-shadow: 0 22px 65px rgba(0,0,0,.45);
 
@@ -4620,6 +4620,15 @@
 
 
       <button
+        id="cookieReject"
+        type="button">
+
+        Reject optional
+
+      </button>
+
+
+      <button
         id="cookieEssential"
         type="button">
 
@@ -5660,21 +5669,33 @@
 
 
 
-      // Accept all currently available essential preferences.
-
+      // Accept all categories. Any future optional tools must
+      // check this saved consent before setting non-essential cookies.
       document
         .getElementById('cookieAccept')
         .addEventListener('click', () => {
 
+          saveCookiePreferences({
+            essential: true,
+            analytics: true,
+            marketing: true,
+            updatedAt: new Date().toISOString()
+          });
+
+        });
+
+
+
+      // Reject optional cookies and keep essential storage only.
+      document
+        .getElementById('cookieReject')
+        .addEventListener('click', () => {
 
           saveCookiePreferences({
-
             essential: true,
-
             analytics: false,
-
-            marketing: false
-
+            marketing: false,
+            updatedAt: new Date().toISOString()
           });
 
         });
