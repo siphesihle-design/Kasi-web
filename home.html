@@ -3666,7 +3666,6 @@
             if (carouselRAF) return;
             carouselRAF = window.requestAnimationFrame(() => {
                 carouselRAF = null;
-                if (carouselDragging) return;
                 updateCarouselUI(getCarouselIndexFromScroll());
             });
         }
@@ -3676,6 +3675,7 @@
             let velocity = Math.max(-1.8, Math.min(1.8, carouselVelocity));
 
             if (Math.abs(velocity) < .10) {
+                featuredCarousel.classList.remove("dragging");
                 const nearest = getCarouselIndexFromScroll();
                 scrollCarouselTo(nearest, true);
                 return;
@@ -3693,6 +3693,7 @@
                     carouselInertiaRAF = window.requestAnimationFrame(glide);
                 } else {
                     carouselInertiaRAF = null;
+                    featuredCarousel.classList.remove("dragging");
                     const nearest = getCarouselIndexFromScroll();
                     scrollCarouselTo(nearest, true);
                     updateCarouselUI(nearest);
@@ -3746,7 +3747,6 @@
                 if (!carouselDragging) return;
                 if (event && event.pointerId !== carouselPointerId) return;
                 carouselDragging = false;
-                featuredCarousel.classList.remove("dragging");
 
                 try {
                     if (event && featuredCarousel.hasPointerCapture(event.pointerId)) {
@@ -3757,6 +3757,7 @@
                 if (carouselDragMoved) {
                     settleCarouselWithMomentum();
                 } else {
+                    featuredCarousel.classList.remove("dragging");
                     const current = getCarouselIndexFromScroll();
                     scrollCarouselTo(current, true);
                     updateCarouselUI(current);
